@@ -261,3 +261,199 @@ def test_get_virtual_account_status_not_found(client, base_url):
 
     assert excinfo.value.status_code == 404
     assert excinfo.value.response["message"] == "Virtual account not found"
+
+
+# --------------------------------------------------
+# VA Transaction Status (by transaction reference)
+# --------------------------------------------------
+
+@rsps.activate
+def test_get_transaction_status_initialized(client, base_url):
+    ref = "Ref1234567890"
+    rsps.add(
+        rsps.GET,
+        f"{base_url}/live/merchant-collection/transfer_notification_controller/transaction-query",
+        json={
+            "message": "Transaction data found",
+            "success": True,
+            "data": {
+                "transaction_reference": ref,
+                "amount_received": 1000,
+                "transaction_status": "Initialized",
+                "currency": "NGN",
+                "transaction_type": "VirtualAccount",
+                "virtual_account_number": "7000009348",
+                "status_reason": "Awaiting customer to complete payment",
+            },
+        },
+        status=200,
+    )
+
+    resp = client.virtual_accounts.get_transaction_status(ref)
+
+    sent = rsps.calls[0].request
+    assert "transaction_reference=Ref1234567890" in sent.url
+    # Virtual Accounts: X-TenantID not required
+    assert sent.headers.get("X-TenantID") in (None, "")
+    assert resp["success"] is True
+    assert resp["data"]["transaction_status"] == "Initialized"
+
+
+@rsps.activate
+def test_get_transaction_status_completed(client, base_url):
+    ref = "Ref1234567890"
+    rsps.add(
+        rsps.GET,
+        f"{base_url}/live/merchant-collection/transfer_notification_controller/transaction-query",
+        json={
+            "message": "Transaction data found",
+            "success": True,
+            "data": {
+                "transaction_reference": ref,
+                "transaction_status": "Completed",
+                "sender_name": "Jill Stones",
+                "status_reason": "Transfer Successful",
+            },
+        },
+        status=200,
+    )
+
+    resp = client.virtual_accounts.get_transaction_status(ref)
+    assert resp["data"]["transaction_status"] == "Completed"
+
+
+@rsps.activate
+def test_get_transaction_status_error_raises(client, base_url):
+    rsps.add(
+        rsps.GET,
+        f"{base_url}/live/merchant-collection/transfer_notification_controller/transaction-query",
+        json={"message": "Transaction not found"},
+        status=404,
+    )
+
+    with pytest.raises(PayazaAPIError):
+        client.virtual_accounts.get_transaction_status("missing-ref")
+
+
+# --------------------------------------------------
+# VA / Collection status by merchant reference
+# --------------------------------------------------
+
+@rsps.activate
+def test_get_transaction_status_by_merchant_reference(client, base_url):
+    merchant_ref = "3bf267326"
+    rsps.add(
+        rsps.GET,
+        f"{base_url}/live/merchant-collection/transfer_notification_controller/merchant/transaction-query",
+        json={
+            "message": "Transaction data found",
+            "success": True,
+            "data": {
+                "merchant_transaction_reference": merchant_ref,
+                "transaction_status": "Completed",
+                "amount_received": 20.28,
+                "transaction_type": "Card",
+                "status_reason": "Payment Approved",
+            },
+        },
+        status=200,
+    )
+
+    resp = client.virtual_accounts.get_transaction_status_by_merchant_reference(merchant_ref)
+
+    sent = rsps.calls[0].request
+    assert f"merchant_reference={merchant_ref}" in sent.url
+    assert sent.headers.get("X-TenantID") in (None, "")
+    assert resp["data"]["transaction_status"] == "Completed"
+
+
+@rsps.activate
+def test_get_transaction_status_by_merchant_reference_error(client, base_url):
+    rsps.add(
+        rsps.GET,
+        f"{base_url}/live/merchant-collection/transfer_notification_controller/merchant/transaction-query",
+        json={"message": "Not found"},
+        status=404,
+    )
+
+    with pytest.raises(PayazaAPIError):
+        client.virtual_accounts.get_transaction_status_by_merchant_reference("missing")
+
+
+# --------------------------------------------------
+# Fund Test Virtual Account (sandbox)
+# --------------------------------------------------
+
+@rsps.activate
+def test_fund_test_virtual_account_dynamic(client, base_url):
+    rsps.add(
+        rsps.POST,
+        f"{base_url}/live/merchant-collection/payaza/virtual_account/fund_test_virtual_account",
+        json={"message": "Payment Notification successful", "success": True},
+        status=200,
+    )
+
+    resp = client.virtual_accounts.fund_test_virtual_account(
+        account_name="Payaza(Test DVA)",
+        account_number="4030904675",
+        transaction_amount=1000,
+        currency="NGN",
+        source_account_number="0123456789",
+        source_account_name="Jill Stones",
+        source_bank_name="Test Bank",
+        initiation_transaction_reference="Ref1234567890",
+    )
+
+    import json
+    sent = rsps.calls[0].request
+    body = json.loads(sent.body)
+    assert body["account_number"] == "4030904675"
+    assert body["transaction_amount"] == "1000"  # sent as string
+    assert body["initiation_transaction_reference"] == "Ref1234567890"
+    assert sent.headers.get("X-TenantID") in (None, "")
+    assert resp["message"] == "Payment Notification successful"
+
+
+@rsps.activate
+def test_fund_test_virtual_account_static_without_ref(client, base_url):
+    rsps.add(
+        rsps.POST,
+        f"{base_url}/live/merchant-collection/payaza/virtual_account/fund_test_virtual_account",
+        json={"message": "Payment Notification successful", "success": True},
+        status=200,
+    )
+
+    resp = client.virtual_accounts.fund_test_virtual_account(
+        account_name="Payaza(Test SVA)",
+        account_number="3010066808",
+        transaction_amount="500.50",
+        source_account_number="0123456789",
+        source_account_name="Jill Stones",
+        source_bank_name="Test Bank",
+    )
+
+    import json
+    body = json.loads(rsps.calls[0].request.body)
+    assert body["transaction_amount"] == "500.50"
+    assert "initiation_transaction_reference" not in body
+    assert resp["success"] is True
+
+
+@rsps.activate
+def test_fund_test_virtual_account_error_raises(client, base_url):
+    rsps.add(
+        rsps.POST,
+        f"{base_url}/live/merchant-collection/payaza/virtual_account/fund_test_virtual_account",
+        json={"message": "Invalid account number"},
+        status=400,
+    )
+
+    with pytest.raises(PayazaAPIError):
+        client.virtual_accounts.fund_test_virtual_account(
+            account_name="Bad",
+            account_number="000",
+            transaction_amount=100,
+            source_account_number="1",
+            source_account_name="X",
+            source_bank_name="Y",
+        )

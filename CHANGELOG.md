@@ -10,10 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `Misc` resource: `get_bank_codes(currency_code)`
 - `Accounts.view_main_accounts()` — View Payaza Account Details (balances, `payazaAccountReference`, virtual accounts)
+- Virtual Accounts completion:
+  - `fund_test_virtual_account()` (sandbox only)
+  - `get_transaction_status(transaction_reference)`
+  - `get_transaction_status_by_merchant_reference(merchant_reference)`
 - Client helpers: `tenant_id`, `tenant_headers()`, `product_headers()` (per Payaza required-headers table)
 - `client.patch()` for future subscription endpoints
-- Examples: `examples/get_bank_codes.py`, `examples/view_main_accounts.py`
-- Tests for misc bank codes, main accounts, and client header helpers
+- Examples: `get_bank_codes`, `view_main_accounts`, `fund_test_virtual_account`, `get_va_transaction_status`
+- Tests for misc bank codes, main accounts, VA fund/status, and client header helpers
 
 ### Fixed
 - Payout `sender` is nested inside each `payout_beneficiaries` item (matches API docs), not on `service_payload`

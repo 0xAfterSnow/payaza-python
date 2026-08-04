@@ -56,7 +56,7 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | Resource | Methods |
 |----------|---------|
 | `client.collections` | Card charge, 3DS check, card status/refund status, tokenization, token charge/list/delete, Apple/Google Pay initiate |
-| `client.virtual_accounts` | Create dynamic/static VA, get static VA status |
+| `client.virtual_accounts` | Create dynamic/static VA, get status, fund test VA (sandbox), collection status by txn/merchant ref |
 | `client.payouts` | Initiate transfer (single or multi-beneficiary) |
 | `client.accounts` | View main accounts (balance / `payazaAccountReference`), account name enquiry |
 | `client.transactions` | Transfer transaction status |
