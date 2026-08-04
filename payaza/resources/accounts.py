@@ -12,7 +12,39 @@ class Accounts(Resource):
     """Interact with the Payaza Accounts API."""
 
     # ------------------------------------------------------------------
-    # Account Enquiry / Fetch Details
+    # Main Payaza Account (balance / account_reference)
+    # ------------------------------------------------------------------
+
+    def view_main_accounts(self) -> dict:
+        """
+        Retrieve all main Payaza accounts for the authenticated merchant.
+
+        Each currency (NGN, GHS, etc.) appears as a separate item in ``data``.
+        Use ``payazaAccountReference`` from the item whose ``currency`` matches
+        the payout you want to send — that value is passed as
+        ``account_reference`` to :meth:`payaza.resources.payouts.Payouts.initiate_payout`.
+
+        Key response fields per account:
+            - ``payazaAccountReference``: Reference for transfer requests.
+            - ``accountBalance``: Available balance for that currency.
+            - ``currency`` / ``country``: Account currency and country.
+            - ``status``: Should be ``"ACTIVE"`` before initiating transfers.
+            - ``postNoDebit``: If ``True``, outbound payouts are blocked.
+            - ``virtualAccounts``: Virtual accounts assigned to this main account.
+
+        Requires ``X-TenantID`` (test | live).
+
+        Returns:
+            dict: API response with a ``data`` list of main accounts and
+            optional pagination metadata.
+        """
+        return self._client.get(
+            "/live/payaza-account/api/v1/mainaccounts/merchant/enquiry/main",
+            headers=self._client.tenant_headers(),
+        )
+
+    # ------------------------------------------------------------------
+    # Account Name Enquiry (beneficiary lookup)
     # ------------------------------------------------------------------
 
     def fetch_account_details(

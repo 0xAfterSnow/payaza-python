@@ -58,13 +58,18 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | `client.collections` | Card charge, 3DS check, card status/refund status, tokenization, token charge/list/delete, Apple/Google Pay initiate |
 | `client.virtual_accounts` | Create dynamic/static VA, get static VA status |
 | `client.payouts` | Initiate transfer (single or multi-beneficiary) |
-| `client.accounts` | Account name enquiry |
+| `client.accounts` | View main accounts (balance / `payazaAccountReference`), account name enquiry |
 | `client.transactions` | Transfer transaction status |
 | `client.misc` | Bank codes by currency |
 
 ### Examples
 
 ```python
+# Main accounts — balances + payazaAccountReference for payouts
+accounts = client.accounts.view_main_accounts()
+ngn = next(a for a in accounts["data"] if a["currency"] == "NGN")
+account_reference = ngn["payazaAccountReference"]
+
 # Bank codes (requires X-TenantID)
 banks = client.misc.get_bank_codes("NGN")
 
@@ -80,7 +85,7 @@ response = client.payouts.initiate_payout(
     transaction_type="nuban",
     payout_amount=1000,
     transaction_pin=1234,
-    account_reference="1010000009",
+    account_reference=account_reference,
     currency="NGN",
     country="NGA",
     payout_beneficiaries=[{
