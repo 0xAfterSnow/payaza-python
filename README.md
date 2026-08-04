@@ -61,6 +61,7 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | `client.accounts` | View main accounts (balance / `payazaAccountReference`), account name enquiry |
 | `client.transactions` | Transfer transaction status |
 | `client.misc` | Bank codes by currency |
+| `client.momo_collections` | MoMo/XOF/ZAR/SLE process collection, status, XOF OTP, sandbox fund |
 
 ### Examples
 

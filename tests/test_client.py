@@ -27,6 +27,7 @@ def test_resources_are_attached(client):
     assert hasattr(client, "accounts")
     assert hasattr(client, "transactions")
     assert hasattr(client, "misc")
+    assert hasattr(client, "momo_collections")
 
 
 def test_authorization_header_is_base64_payaza_prefix(client):

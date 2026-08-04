@@ -14,10 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `fund_test_virtual_account()` (sandbox only)
   - `get_transaction_status(transaction_reference)`
   - `get_transaction_status_by_merchant_reference(merchant_reference)`
+- `MomoCollections` resource (`client.momo_collections`):
+  - `process_collection()` — MoMo / XOF / ZAR / SLE
+  - `get_transaction_status()`
+  - `process_otp()` — XOF Orange OTP
+  - `fund_test_collection()` — sandbox funding
 - Client helpers: `tenant_id`, `tenant_headers()`, `product_headers()` (per Payaza required-headers table)
 - `client.patch()` for future subscription endpoints
-- Examples: `get_bank_codes`, `view_main_accounts`, `fund_test_virtual_account`, `get_va_transaction_status`
-- Tests for misc bank codes, main accounts, VA fund/status, and client header helpers
+- Examples: `get_bank_codes`, `view_main_accounts`, `fund_test_virtual_account`, `get_va_transaction_status`, `initiate_momo_collection`, `momo_transaction_status`
+- Tests for misc, main accounts, VA fund/status, MoMo collections, and client header helpers
 
 ### Fixed
 - Payout `sender` is nested inside each `payout_beneficiaries` item (matches API docs), not on `service_payload`
