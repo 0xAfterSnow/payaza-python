@@ -64,6 +64,7 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | `client.momo_collections` | MoMo/XOF/ZAR/SLE process collection, status, XOF OTP, sandbox fund |
 | `client.refunds` | Initiate refund, refund history, chargeback requests/accept-reject/history |
 | `client.auth_capture` | Authorize, capture, void, get/list authorizations |
+| `client.sub_accounts` | Create sub-account, view sub-account details |
 
 ### Examples
 
