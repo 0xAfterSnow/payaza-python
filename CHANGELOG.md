@@ -22,10 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Refunds` resource (`client.refunds`):
   - `initiate_refund()`, `fetch_refund_history()`
   - `list_chargeback_requests()`, `accept_or_reject_chargeback()`, `fetch_chargeback_history()`
+- `AuthCapture` resource (`client.auth_capture`):
+  - `authorize()`, `capture()`, `void()`
+  - `get_authorization()`, `list_authorizations()`
 - Client helpers: `tenant_id`, `tenant_headers()`, `product_headers()` (per Payaza required-headers table)
 - `client.patch()` for future subscription endpoints
-- Examples for bank codes, main accounts, VA fund/status, MoMo, refunds & chargebacks
-- Tests for misc, main accounts, VA, MoMo, refunds/chargebacks, and client helpers
+- Examples for bank codes, main accounts, VA, MoMo, refunds, auth-capture-void
+- Tests for misc, main accounts, VA, MoMo, refunds, auth-capture, and client helpers
 
 ### Fixed
 - Payout `sender` is nested inside each `payout_beneficiaries` item (matches API docs), not on `service_payload`
