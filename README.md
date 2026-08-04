@@ -65,6 +65,7 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | `client.refunds` | Initiate refund, refund history, chargeback requests/accept-reject/history |
 | `client.auth_capture` | Authorize, capture, void, get/list authorizations |
 | `client.sub_accounts` | Create sub-account, view sub-account details |
+| `client.split_settlements` | Create, list, update, delete split settlement accounts |
 
 ### Examples
 
