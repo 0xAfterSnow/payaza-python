@@ -37,7 +37,7 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/0xAfterSnow/payaza-python"
-Documentation = "https://docs.payaza.africa/developers/apis"
+Documentation = "https://docs.payaza.africa"
 "Bug Tracker" = "https://github.com/0xAfterSnow/payaza-python/issues"
 
 [tool.setuptools.packages.find]

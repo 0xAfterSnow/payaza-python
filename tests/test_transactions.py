@@ -30,6 +30,8 @@ def test_get_transaction_status_success(client, base_url):
 
     resp = client.transactions.get_transaction_status(txn_ref)
 
+    sent = rsps.calls[0].request
+    assert sent.headers["X-TenantID"] == "test"
     assert resp["status"] == "success"
     assert resp["data"]["status"] == "NIP_SUCCESS"
     assert resp["data"]["transaction_reference"] == txn_ref

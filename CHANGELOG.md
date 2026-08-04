@@ -7,14 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Misc` resource: `get_bank_codes(currency_code)`
+- Client helpers: `tenant_id`, `tenant_headers()`, `product_headers()` (per Payaza required-headers table)
+- `client.patch()` for future subscription endpoints
+- Example: `examples/get_bank_codes.py`
+- Tests for misc bank codes and client header helpers
+
+### Fixed
+- Payout `sender` is nested inside each `payout_beneficiaries` item (matches API docs), not on `service_payload`
+- Top-level `sender` is optional and only applied when a beneficiary does not already define `sender`
+- HTTP methods consistently merge default auth headers with per-request extras
+
+### Changed
+- Documented that `X-TenantID` / `X-ProductID` are **not** sent on every request — only where docs require them
+- Removed empty unused `wallets` resource stub
+- README rewritten to match implemented surface and auth header rules
+
 ## [0.1.0] - 2026-02-21
 
 ### Added
 - Initial release
-- `Collections` resource: initiate, verify, charge card, authorize OTP, list transactions
-- `Payouts` resource: single transfer, bulk transfer, verify, resolve account, list banks
-- `VirtualAccounts` resource: create static, create dynamic, get, list, deactivate
-- `Transactions` resource: get, list with filters
-- `Wallets` resource: balance, list
-- Sandbox mode support via `sandbox=True`
+- `Collections` resource: mobile payment initiate, card charge, 3DS check, transaction/refund status, tokenization
+- `Payouts` resource: initiate transfer
+- `VirtualAccounts` resource: create static/dynamic, get status
+- `Accounts` resource: account name enquiry
+- `Transactions` resource: transfer status query
+- Sandbox mode via `sandbox=True` (drives `X-TenantID` when a resource needs it)
 - Custom exception hierarchy: `PayazaError`, `PayazaAPIError`, `PayazaAuthError`, `PayazaNetworkError`, `PayazaValidationError`

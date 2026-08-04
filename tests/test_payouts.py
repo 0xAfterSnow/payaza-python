@@ -47,7 +47,7 @@ def test_initiate_payout_ngn(client, base_url):
         },
     )
 
-    # Verify request payload
+    # Verify request payload and headers
     sent = rsps.calls[0].request
     import json
     body = json.loads(sent.body)
@@ -56,7 +56,11 @@ def test_initiate_payout_ngn(client, base_url):
     assert sp["payout_amount"] == 5000.00
     assert sp["currency"] == "NGN"
     assert len(sp["payout_beneficiaries"]) == 1
-    assert sp["sender"]["sender_name"] == "Sender"
+    # sender is nested inside each beneficiary (not service_payload)
+    assert "sender" not in sp
+    assert sp["payout_beneficiaries"][0]["sender"]["sender_name"] == "Sender"
+    assert sent.headers["X-TenantID"] == "test"
+    assert sent.headers.get("X-ProductID") in (None, "")
 
     assert resp["status"] == "success"
 
@@ -98,7 +102,51 @@ def test_initiate_payout_xof_with_country(client, base_url):
     import json
     body = json.loads(sent.body)
     assert body["service_payload"]["country"] == "BEN"
+    assert body["service_payload"]["payout_beneficiaries"][0]["sender"]["sender_name"] == "Sender"
     assert resp["status"] == "success"
+
+
+@rsps.activate
+def test_initiate_payout_preserves_per_beneficiary_sender(client, base_url):
+    rsps.add(
+        rsps.POST,
+        f"{base_url}/live/payout-receptor/payout",
+        json={"status": "success"},
+        status=200,
+    )
+
+    client.payouts.initiate_payout(
+        transaction_type="nuban",
+        payout_amount=1000,
+        transaction_pin=1234,
+        account_reference="5012345678",
+        currency="NGN",
+        payout_beneficiaries=[
+            {
+                "credit_amount": 1000,
+                "account_number": "0123456789",
+                "account_name": "John Doe",
+                "bank_code": "011",
+                "narration": "Pay",
+                "transaction_reference": "BEN-003",
+                "sender": {
+                    "sender_name": "Already Set",
+                    "sender_phone_number": "08000000000",
+                    "sender_address": "Abuja",
+                },
+            }
+        ],
+        sender={
+            "sender_name": "Default Sender",
+            "sender_phone_number": "08011111111",
+            "sender_address": "Lagos",
+        },
+    )
+
+    import json
+    body = json.loads(rsps.calls[0].request.body)
+    beneficiary = body["service_payload"]["payout_beneficiaries"][0]
+    assert beneficiary["sender"]["sender_name"] == "Already Set"
 
 
 @rsps.activate

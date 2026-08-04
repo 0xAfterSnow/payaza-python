@@ -31,7 +31,7 @@ def test_fetch_account_details_success(client, base_url):
         account_number="0123456789"
     )
 
-    # Verify request payload
+    # Verify request payload and tenant header
     sent = rsps.calls[0].request
     import json
     body = json.loads(sent.body)
@@ -40,6 +40,7 @@ def test_fetch_account_details_success(client, base_url):
     assert sp["currency"] == "NGN"
     assert sp["bank_code"] == "011"
     assert sp["account_number"] == "0123456789"
+    assert sent.headers["X-TenantID"] == "test"
 
     assert resp["status"] == "success"
     assert resp["data"]["account_name"] == "JOHN DOE"

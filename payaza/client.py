@@ -16,12 +16,16 @@ from payaza.resources.virtual_accounts import VirtualAccounts
 from payaza.resources.payouts import Payouts
 from payaza.resources.accounts import Accounts
 from payaza.resources.transactions import Transactions
+from payaza.resources.misc import Misc
 
 logger = logging.getLogger("payaza")
 
 LIVE_BASE_URL = "https://api.payaza.africa"
 
 DEFAULT_TIMEOUT = 30
+
+# Default product id for MoMo / XOF / ZAR / SLE collections only.
+DEFAULT_PRODUCT_ID = "app"
 
 
 class Payaza:
@@ -32,12 +36,18 @@ class Payaza:
 
         client = Payaza(api_key="your-api-key")
 
-        # Sandbox / test mode
+        # Test environment (sets X-TenantID to "test" on APIs that require it)
         client = Payaza(api_key="your-test-key", sandbox=True)
+
+    Payaza uses a single base URL for both environments
+    (``https://api.payaza.africa`` with a fixed ``/live/`` path prefix).
+    Test vs live is controlled by your API key and, where required, the
+    ``X-TenantID`` header (see :meth:`tenant_headers` / :meth:`product_headers`).
 
     Args:
         api_key: Your Payaza API key (from the dashboard).
-        sandbox: Send requests to the sandbox environment. Defaults to False.
+        sandbox: When True, APIs that require ``X-TenantID`` use ``test``;
+            otherwise ``live``. Defaults to False.
         timeout: HTTP request timeout in seconds. Defaults to 30.
         session: Optional custom ``requests.Session``.
     """
@@ -67,8 +77,19 @@ class Payaza:
         self.payouts = Payouts(self)
         self.accounts = Accounts(self)
         self.transactions = Transactions(self)
+        self.misc = Misc(self)
+
+    # ------------------------------------------------------------------
+    # Auth / environment headers
+    # ------------------------------------------------------------------
+
+    @property
+    def tenant_id(self) -> str:
+        """``test`` when sandbox=True, otherwise ``live``."""
+        return "test" if self.sandbox else "live"
 
     def _default_headers(self) -> dict:
+        """Headers required on every request (Authorization only)."""
         token = base64.b64encode(self.api_key.encode()).decode()
         return {
             "Authorization": f"Payaza {token}",
@@ -76,8 +97,40 @@ class Payaza:
             "Accept": "application/json",
         }
 
+    def tenant_headers(self) -> dict:
+        """
+        Extra headers for APIs that require ``X-TenantID``.
+
+        Per Payaza docs, this includes Transfers, Account Enquiry,
+        Sub-accounts, and MoMo/XOF/ZAR/SLE collections. Not required for
+        Card Collections, Apple/Google Pay, Virtual Accounts, or
+        Refunds & Chargebacks.
+        """
+        return {"X-TenantID": self.tenant_id}
+
+    def product_headers(self) -> dict:
+        """
+        Extra headers for MoMo / XOF / ZAR / SLE collections only.
+
+        These endpoints require both ``X-TenantID`` and ``X-ProductID: app``.
+        """
+        return {
+            "X-TenantID": self.tenant_id,
+            "X-ProductID": DEFAULT_PRODUCT_ID,
+        }
+
+    # ------------------------------------------------------------------
+    # HTTP
+    # ------------------------------------------------------------------
+
     def _url(self, path: str) -> str:
         return f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
+
+    def _merge_headers(self, headers: Optional[dict] = None) -> dict:
+        final = self._default_headers()
+        if headers:
+            final.update(headers)
+        return final
 
     def _handle_response(self, response: Response) -> dict:
         try:
@@ -101,36 +154,59 @@ class Payaza:
 
     def get(self, path: str, params: Optional[dict] = None, headers: Optional[dict] = None) -> dict:
         try:
-            resp = self._session.get(self._url(path), params=params, timeout=self.timeout, headers=headers)
+            resp = self._session.get(
+                self._url(path),
+                params=params,
+                timeout=self.timeout,
+                headers=self._merge_headers(headers),
+            )
         except requests.exceptions.RequestException as exc:
             raise PayazaNetworkError(str(exc)) from exc
         return self._handle_response(resp)
 
     def post(self, path: str, payload: Optional[dict] = None, headers: Optional[dict] = None) -> dict:
-        final_headers = self._default_headers()
-        if headers:
-            final_headers.update(headers)
         try:
-            resp = self._session.post(self._url(path), json=payload or {}, timeout=self.timeout, headers=final_headers)
+            resp = self._session.post(
+                self._url(path),
+                json=payload or {},
+                timeout=self.timeout,
+                headers=self._merge_headers(headers),
+            )
         except requests.exceptions.RequestException as exc:
             raise PayazaNetworkError(str(exc)) from exc
         return self._handle_response(resp)
+
     def put(self, path: str, payload: Optional[dict] = None, headers: Optional[dict] = None) -> dict:
-        final_headers = self._default_headers()
-        if headers:
-            final_headers.update(headers)
         try:
-            resp = self._session.put(self._url(path), json=payload or {}, timeout=self.timeout, headers=final_headers)
+            resp = self._session.put(
+                self._url(path),
+                json=payload or {},
+                timeout=self.timeout,
+                headers=self._merge_headers(headers),
+            )
+        except requests.exceptions.RequestException as exc:
+            raise PayazaNetworkError(str(exc)) from exc
+        return self._handle_response(resp)
+
+    def patch(self, path: str, payload: Optional[dict] = None, headers: Optional[dict] = None) -> dict:
+        try:
+            resp = self._session.patch(
+                self._url(path),
+                json=payload or {},
+                timeout=self.timeout,
+                headers=self._merge_headers(headers),
+            )
         except requests.exceptions.RequestException as exc:
             raise PayazaNetworkError(str(exc)) from exc
         return self._handle_response(resp)
 
     def delete(self, path: str, headers: Optional[dict] = None) -> dict:
-        final_headers = self._default_headers()
-        if headers:
-            final_headers.update(headers)
         try:
-            resp = self._session.delete(self._url(path), timeout=self.timeout, headers=final_headers)
+            resp = self._session.delete(
+                self._url(path),
+                timeout=self.timeout,
+                headers=self._merge_headers(headers),
+            )
         except requests.exceptions.RequestException as exc:
             raise PayazaNetworkError(str(exc)) from exc
         return self._handle_response(resp)

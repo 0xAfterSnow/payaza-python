@@ -1,7 +1,7 @@
 """
 Payaza Accounts API resource.
 
-Accounts let you view your Payaza account details.
+Accounts let you view your Payaza account details and run name enquiry.
 """
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ class Accounts(Resource):
 
         This is typically used to verify the account name before initiating a payout.
 
+        Requires ``X-TenantID`` (test | live).
+
         Args:
             currency: The currency code (e.g., "NGN").
             bank_code: The bank code of the account provider.
@@ -35,8 +37,6 @@ class Accounts(Resource):
         Returns:
             dict: API response containing the account details, such as the account name.
         """
-        headers = self._client._default_headers()
-        headers["X-TenantID"] = "test" if self._client.sandbox else "live"  
         service_payload = {
             "currency": currency,
             "bank_code": bank_code,
@@ -49,5 +49,5 @@ class Accounts(Resource):
         return self._client.post(
             "/live/payaza-account/api/v1/mainaccounts/merchant/provider/enquiry",
             payload,
-            headers=headers
+            headers=self._client.tenant_headers(),
         )

@@ -4,7 +4,7 @@ Payaza Python SDK
 
 An unofficial Python client library for the Payaza Africa API.
 
-Full documentation: https://docs.payaza.africa/developers/apis
+Full documentation: https://docs.payaza.africa
 """
 
 from payaza.client import Payaza
