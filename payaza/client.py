@@ -18,6 +18,7 @@ from payaza.resources.accounts import Accounts
 from payaza.resources.transactions import Transactions
 from payaza.resources.misc import Misc
 from payaza.resources.momo_collections import MomoCollections
+from payaza.resources.refunds import Refunds
 
 logger = logging.getLogger("payaza")
 
@@ -80,6 +81,7 @@ class Payaza:
         self.transactions = Transactions(self)
         self.misc = Misc(self)
         self.momo_collections = MomoCollections(self)
+        self.refunds = Refunds(self)
 
     # ------------------------------------------------------------------
     # Auth / environment headers

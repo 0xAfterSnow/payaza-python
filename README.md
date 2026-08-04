@@ -62,6 +62,7 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | `client.transactions` | Transfer transaction status |
 | `client.misc` | Bank codes by currency |
 | `client.momo_collections` | MoMo/XOF/ZAR/SLE process collection, status, XOF OTP, sandbox fund |
+| `client.refunds` | Initiate refund, refund history, chargeback requests/accept-reject/history |
 
 ### Examples
 
