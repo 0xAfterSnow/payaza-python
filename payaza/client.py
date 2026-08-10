@@ -22,6 +22,7 @@ from payaza.resources.refunds import Refunds
 from payaza.resources.auth_capture import AuthCapture
 from payaza.resources.sub_accounts import SubAccounts
 from payaza.resources.split_settlements import SplitSettlements
+from payaza.resources.eur_accounts import EurAccounts
 
 logger = logging.getLogger("payaza")
 
@@ -88,6 +89,7 @@ class Payaza:
         self.auth_capture = AuthCapture(self)
         self.sub_accounts = SubAccounts(self)
         self.split_settlements = SplitSettlements(self)
+        self.eur_accounts = EurAccounts(self)
 
     # ------------------------------------------------------------------
     # Auth / environment headers

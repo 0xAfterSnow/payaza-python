@@ -29,10 +29,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `create()`, `view()`
 - `SplitSettlements` resource (`client.split_settlements`):
   - `create()`, `list()`, `update()`, `delete()`
+- `EurAccounts` resource (`client.eur_accounts`):
+  - `list_acceptable_ids()`
+  - `request_user_subaccount()`, `request_corporate_subaccount()`
+  - `list_requests()`, `get_request()`
+  - `list_subaccounts()`
 - Client helpers: `tenant_id`, `tenant_headers()`, `product_headers()` (per Payaza required-headers table)
 - `client.patch()` for future subscription endpoints
-- Examples for bank codes, main accounts, VA, MoMo, refunds, auth-capture, sub-accounts, split settlements
-- Tests for misc, main accounts, VA, MoMo, refunds, auth-capture, sub-accounts, split settlements, client helpers
+- Examples for bank codes, main accounts, VA, MoMo, refunds, auth-capture, sub-accounts, split settlements, EUR accounts
+- Tests covering the above resources and client helpers
 
 ### Fixed
 - Payout `sender` is nested inside each `payout_beneficiaries` item (matches API docs), not on `service_payload`

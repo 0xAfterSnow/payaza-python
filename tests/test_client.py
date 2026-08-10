@@ -32,6 +32,7 @@ def test_resources_are_attached(client):
     assert hasattr(client, "auth_capture")
     assert hasattr(client, "sub_accounts")
     assert hasattr(client, "split_settlements")
+    assert hasattr(client, "eur_accounts")
 
 
 def test_authorization_header_is_base64_payaza_prefix(client):

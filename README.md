@@ -66,6 +66,7 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | `client.auth_capture` | Authorize, capture, void, get/list authorizations |
 | `client.sub_accounts` | Create sub-account, view sub-account details |
 | `client.split_settlements` | Create, list, update, delete split settlement accounts |
+| `client.eur_accounts` | Acceptable IDs, request user/corporate EUR subaccount, list/get requests, list EUR subaccounts |
 
 ### Examples
 
