@@ -23,6 +23,7 @@ from payaza.resources.auth_capture import AuthCapture
 from payaza.resources.sub_accounts import SubAccounts
 from payaza.resources.split_settlements import SplitSettlements
 from payaza.resources.eur_accounts import EurAccounts
+from payaza.resources.branches import Branches
 
 logger = logging.getLogger("payaza")
 
@@ -90,6 +91,7 @@ class Payaza:
         self.sub_accounts = SubAccounts(self)
         self.split_settlements = SplitSettlements(self)
         self.eur_accounts = EurAccounts(self)
+        self.branches = Branches(self)
 
     # ------------------------------------------------------------------
     # Auth / environment headers
