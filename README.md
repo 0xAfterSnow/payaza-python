@@ -68,6 +68,7 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 | `client.split_settlements` | Create, list, update, delete split settlement accounts |
 | `client.eur_accounts` | Acceptable IDs, request user/corporate EUR subaccount, list/get requests, list EUR subaccounts |
 | `client.branches` | List merchant branches |
+| `client.subscriptions` | Plans, create/list/get subscription, pause/resume/cancel/change-plan, charge-now/custom, charges/events/upcoming, invoices |
 
 ### Examples
 

@@ -24,6 +24,7 @@ from payaza.resources.sub_accounts import SubAccounts
 from payaza.resources.split_settlements import SplitSettlements
 from payaza.resources.eur_accounts import EurAccounts
 from payaza.resources.branches import Branches
+from payaza.resources.subscriptions import Subscriptions
 
 logger = logging.getLogger("payaza")
 
@@ -92,6 +93,7 @@ class Payaza:
         self.split_settlements = SplitSettlements(self)
         self.eur_accounts = EurAccounts(self)
         self.branches = Branches(self)
+        self.subscriptions = Subscriptions(self)
 
     # ------------------------------------------------------------------
     # Auth / environment headers

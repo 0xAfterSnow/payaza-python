@@ -34,6 +34,7 @@ def test_resources_are_attached(client):
     assert hasattr(client, "split_settlements")
     assert hasattr(client, "eur_accounts")
     assert hasattr(client, "branches")
+    assert hasattr(client, "subscriptions")
 
 
 def test_authorization_header_is_base64_payaza_prefix(client):

@@ -36,9 +36,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `list_subaccounts()`
 - `Branches` resource (`client.branches`):
   - `list()` — fetch all merchant branches
+- `Subscriptions` resource (`client.subscriptions`):
+  - Plans: `create_plan()`, `list_plans()`, `get_plan()`, `update_plan()`
+  - Subscriptions: `create()`, `get()`, `list()`
+  - Lifecycle: `cancel()`, `pause()`, `resume()`, `change_plan()`
+  - Charges: `charge_now()`, `charge_custom()`
+  - History: `list_charges()`, `list_events()`, `upcoming_charges()`
+  - Invoices: `list_invoices()`, `get_invoice()`
 - Client helpers: `tenant_id`, `tenant_headers()`, `product_headers()` (per Payaza required-headers table)
-- `client.patch()` for future subscription endpoints
-- Examples for bank codes, main accounts, VA, MoMo, refunds, auth-capture, sub-accounts, split settlements, EUR accounts, branches
+- `client.patch()` used by subscription lifecycle/plan updates
+- Examples for bank codes, main accounts, VA, MoMo, refunds, auth-capture, sub-accounts, split settlements, EUR accounts, branches, subscriptions
 - Tests covering the above resources and client helpers
 
 ### Fixed
