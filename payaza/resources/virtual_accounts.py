@@ -11,6 +11,17 @@ from typing import Optional, Union
 from payaza.resources.base import Resource
 
 
+def _api_str(value: Union[str, int, float, bool]) -> str:
+    """Payaza virtual-account fields are documented as strings, including flags and amounts."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
 class VirtualAccounts(Resource):
     """Interact with the Payaza Virtual Accounts API."""
 
@@ -52,15 +63,15 @@ class VirtualAccounts(Resource):
             customer_last_name: Last name of the customer.
             customer_email: Email address of the customer.
             customer_phone_number: Phone number of the customer.
-            transaction_amount: The amount to be paid in the transaction.
+            transaction_amount: The amount to be paid. Sent as a string, matching the API.
             bvn: Bank Verification Number (BVN) of the customer (optional).
             has_amount_validation: Enable control over amount validation
                 (underpayment/overpayment). Only available for GLOBUS BANK LIMITED
-                and 78 FINANCE COMPANY LIMITED (optional).
+                and 78 FINANCE COMPANY LIMITED (optional). Sent as ``"true"`` or ``"false"``.
             transaction_description: Description or narration of the transaction (optional).
             expires_in_minutes: Number of minutes for which the virtual account will be valid.
                 Minimum: 15, Maximum: 480. Only available for 78 FINANCE COMPANY LIMITED.
-                Defaults to 30 if not provided.
+                Defaults to 30 if not provided. Sent as a string.
 
         Returns:
             dict: API response containing the virtual account details.
@@ -74,19 +85,19 @@ class VirtualAccounts(Resource):
             "customer_last_name": customer_last_name,
             "customer_email": customer_email,
             "customer_phone_number": customer_phone_number,
-            "transaction_amount": transaction_amount,
+            "transaction_amount": _api_str(transaction_amount),
         }
         if bvn is not None:
             payload["bvn"] = bvn
         if has_amount_validation is not None:
-            payload["has_amount_validation"] = has_amount_validation
+            payload["has_amount_validation"] = _api_str(has_amount_validation)
         if transaction_description is not None:
             payload["transaction_description"] = transaction_description
         if expires_in_minutes is not None:
-            payload["expires_in_minutes"] = expires_in_minutes
+            payload["expires_in_minutes"] = _api_str(expires_in_minutes)
 
         return self._client.post(
-            "/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+            "/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
             payload,
         )
 
@@ -144,7 +155,7 @@ class VirtualAccounts(Resource):
         }
 
         return self._client.post(
-            "/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+            "/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
             payload,
         )
 

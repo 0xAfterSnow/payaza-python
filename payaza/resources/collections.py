@@ -29,9 +29,10 @@ class Collections(Resource):
         transaction_reference: str,
         country_code: str,
         currency_code: str,
-        redirect_url: Optional[str] = None,
-        cancel_url: Optional[str] = None,
-        error_url: Optional[str] = None,
+        email_address: str,
+        redirect_url: str,
+        cancel_url: str,
+        error_url: str,
     ) -> dict:
         """
         Initiate an Apple Pay or Google Pay collection.
@@ -43,11 +44,12 @@ class Collections(Resource):
             payment_option: Either ``"APPLEPAY"`` or ``"GOOGLEPAY"``.
             description: The description of this transaction.
             transaction_reference: The unique identifier of the transaction.
-            country_code: The country code (ISO 3166-1 alpha-3), e.g. ``"USA"``.
-            currency_code: Currency code, e.g. ``"GBP"``, ``"EUR"``, ``"USD"``.
-            redirect_url: URL to redirect on successful payment (optional).
-            cancel_url: URL to redirect when user cancels (optional).
-            error_url: URL to redirect on failed payment (optional).
+            country_code: The country code (ISO 3166-1 alpha-3), e.g. ``"NGA"``.
+            currency_code: Currency code. Wallet payments support ``GBP``, ``EUR``, and ``USD``.
+            email_address: Customer's email address.
+            redirect_url: URL to redirect on successful payment.
+            cancel_url: URL to redirect when the customer cancels.
+            error_url: URL to redirect on a failed payment.
 
         Returns:
             dict: API response containing the payment initiation result.
@@ -59,16 +61,14 @@ class Collections(Resource):
             "last_name": last_name,
             "payment_option": payment_option,
             "description": description,
+            "email_address": email_address,
             "transaction_reference": transaction_reference,
+            "redirect_url": redirect_url,
+            "cancel_url": cancel_url,
+            "error_url": error_url,
             "country_code": country_code,
             "currency_code": currency_code,
         }
-        if redirect_url is not None:
-            payload["redirect_url"] = redirect_url
-        if cancel_url is not None:
-            payload["cancel_url"] = cancel_url
-        if error_url is not None:
-            payload["error_url"] = error_url
 
         return self._client.post("/live/merchant-collection/mobile_payment/initiate", payload)
 
@@ -112,6 +112,7 @@ class Collections(Resource):
         expiry_year: str,
         security_code: str,
         callback_url: Optional[str] = None,
+        pin: Optional[str] = None,
     ) -> dict:
         """
         Charge a card directly.
@@ -129,7 +130,8 @@ class Collections(Resource):
             expiry_month: 2-digit expiry month, e.g. ``"10"``.
             expiry_year: 2-digit expiry year, e.g. ``"26"``.
             security_code: Card security code (CVV).
-            callback_url: The callback URL provided by the merchant (Kindly ensure this accepts POST request)
+            callback_url: The callback URL provided by the merchant (Kindly ensure this accepts POST request).
+            pin: Card PIN. Required for NGN collections.
 
         Returns:
             dict: API response.
@@ -150,6 +152,8 @@ class Collections(Resource):
                 "cardNumber": card_number,
             },
         }
+        if pin is not None:
+            service_payload["card"]["pin"] = pin
         if callback_url:
             service_payload["callback_url"] = callback_url
 

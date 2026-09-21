@@ -49,13 +49,35 @@ The SDK does **not** attach tenant/product headers globally. Resource methods th
 
 See the official [authentication guide](https://docs.payaza.africa/guides/authentication#required-headers-by-api).
 
+### Webhooks
+
+Payaza signs each webhook body with HMAC-SHA512 and sends the Base64 digest in `x-payaza-signature`. Hash the raw request body with your webhook secret (not Base64-encoded):
+
+```python
+from payaza import verify_signature
+
+def handle(raw_body: bytes, signature: str, secret: str) -> None:
+    if not verify_signature(raw_body, signature, secret):
+        raise PermissionError("invalid webhook signature")
+```
+
+### Signed transfers
+
+Accounts activated by Payaza for signed payouts send `X-Payaza-Signature` on Initiate A Transfer. Pass the same style of secret:
+
+```python
+client = Payaza(api_key="your-live-key", payout_secret_key="your-payout-secret")
+```
+
+You can also pass `secret_key=` on a single `client.payouts.initiate_payout(...)` call. The SDK hashes the exact JSON body it sends.
+
 ---
 
 ## Implemented resources
 
 | Resource | Methods |
 |----------|---------|
-| `client.collections` | Card charge, 3DS check, card status/refund status, tokenization, token charge/list/delete, Apple/Google Pay initiate |
+| `client.collections` | Card charge (optional NGN PIN), 3DS check, card status/refund status, tokenization, token charge/list/delete, Apple/Google Pay initiate |
 | `client.virtual_accounts` | Create dynamic/static VA, get status, fund test VA (sandbox), collection status by txn/merchant ref |
 | `client.payouts` | Initiate transfer (single or multi-beneficiary) |
 | `client.accounts` | View main accounts (balance / `payazaAccountReference`), account name enquiry |

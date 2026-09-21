@@ -13,7 +13,7 @@ from payaza import PayazaAPIError
 def test_create_dynamic_virtual_account(client, base_url):
     rsps.add(
         rsps.POST,
-        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
         json={
             "status": "success",
             "account_number": "1234567890",
@@ -47,8 +47,9 @@ def test_create_dynamic_virtual_account(client, base_url):
     assert body["account_name"] == "John Doe"
     assert body["bank_code"] == "1067"
     assert body["bvn"] == "12345678901"
-    assert body["has_amount_validation"] is True
-    assert body["expires_in_minutes"] == 45
+    assert body["transaction_amount"] == "5000"
+    assert body["has_amount_validation"] == "true"
+    assert body["expires_in_minutes"] == "45"
 
     assert resp["status"] == "success"
     assert resp["account_number"] == "1234567890"
@@ -58,7 +59,7 @@ def test_create_dynamic_virtual_account(client, base_url):
 def test_create_dynamic_virtual_account_minimal(client, base_url):
     rsps.add(
         rsps.POST,
-        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
         json={
             "status": "success",
             "account_number": "0987654321",
@@ -84,6 +85,7 @@ def test_create_dynamic_virtual_account_minimal(client, base_url):
     import json
     body = json.loads(sent.body)
     assert body["account_type"] == "Dynamic"  # default
+    assert body["transaction_amount"] == "2500"
     assert "bvn" not in body
     assert "has_amount_validation" not in body
     assert "expires_in_minutes" not in body
@@ -96,7 +98,7 @@ def test_create_dynamic_virtual_account_minimal(client, base_url):
 def test_create_dynamic_virtual_account_error_raises(client, base_url):
     rsps.add(
         rsps.POST,
-        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
         json={"message": "Invalid bank code"},
         status=400,
     )
@@ -122,7 +124,7 @@ def test_create_dynamic_virtual_account_error_raises(client, base_url):
 def test_create_static_virtual_account(client, base_url):
     rsps.add(
         rsps.POST,
-        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
         json={
             "status": "success",
             "account_number": "1122334455",
@@ -163,7 +165,7 @@ def test_create_static_virtual_account(client, base_url):
 def test_create_static_virtual_account_minimal(client, base_url):
     rsps.add(
         rsps.POST,
-        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
         json={
             "status": "success",
             "account_number": "9988776655",
@@ -199,7 +201,7 @@ def test_create_static_virtual_account_minimal(client, base_url):
 def test_create_static_virtual_account_error_raises(client, base_url):
     rsps.add(
         rsps.POST,
-        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account/",
+        f"{base_url}/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
         json={"message": "BVN already in use"},
         status=400,
     )

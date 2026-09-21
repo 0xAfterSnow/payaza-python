@@ -150,6 +150,7 @@ def test_initiate_mobile_payment_apple(client, base_url):
         transaction_reference="MOB-001",
         country_code="USA",
         currency_code="USD",
+        email_address="john@example.com",
         redirect_url="https://example.com/success",
         cancel_url="https://example.com/cancel",
         error_url="https://example.com/error",
@@ -157,6 +158,11 @@ def test_initiate_mobile_payment_apple(client, base_url):
 
     assert resp["status"] == "success"
     assert "payment_url" in resp
+    import json
+    body = json.loads(rsps.calls[0].request.body)
+    assert body["email_address"] == "john@example.com"
+    assert body["redirect_url"] == "https://example.com/success"
+    assert "X-TenantID" not in rsps.calls[0].request.headers or rsps.calls[0].request.headers.get("X-TenantID") in (None, "")
 
 
 @rsps.activate
@@ -177,6 +183,10 @@ def test_initiate_mobile_payment_google(client, base_url):
         transaction_reference="MOB-002",
         country_code="GBR",
         currency_code="GBP",
+        email_address="jane@example.com",
+        redirect_url="https://example.com/success",
+        cancel_url="https://example.com/cancel",
+        error_url="https://example.com/error",
     )
 
     assert resp["status"] == "success"
@@ -202,6 +212,10 @@ def test_initiate_mobile_payment_error_raises(client, base_url):
             transaction_reference="MOB-003",
             country_code="XXX",
             currency_code="USD",
+            email_address="error@example.com",
+            redirect_url="https://example.com/success",
+            cancel_url="https://example.com/cancel",
+            error_url="https://example.com/error",
         )
 
 # --------------------------------------------------

@@ -31,12 +31,12 @@ class AuthCapture(Resource):
         card_expiry_month: Optional[str] = None,
         card_expiry_year: Optional[str] = None,
         card_cvv: Optional[str] = None,
+        authorization_redirect_url: str,
         card_token: Optional[str] = None,
         order_reference: Optional[str] = None,
         merchant_reference: Optional[str] = None,
         expire_in_days: Optional[int] = None,
         authorization_webhook_url: Optional[str] = None,
-        authorization_redirect_url: Optional[str] = None,
     ) -> dict:
         """
         Authorize (hold) funds on a card without capturing immediately.
@@ -58,9 +58,9 @@ class AuthCapture(Resource):
             card_token: Token reference from card tokenization (alternative to raw card).
             order_reference: Optional order identifier.
             merchant_reference: Optional merchant reference.
+            authorization_redirect_url: Redirect after 3DS / completion. Required by the API.
             expire_in_days: How long the hold remains valid (days).
             authorization_webhook_url: Webhook for authorization outcome.
-            authorization_redirect_url: Redirect after 3DS / completion.
 
         Returns:
             dict: Authorization result (``status`` AUTHORIZED / PENDING / DECLINED,
@@ -72,6 +72,7 @@ class AuthCapture(Resource):
             "currency": currency,
             "customer_email": customer_email,
             "customer_name": customer_name,
+            "authorization_redirect_url": authorization_redirect_url,
         }
         if card_number is not None:
             payload["card_number"] = card_number
@@ -91,8 +92,6 @@ class AuthCapture(Resource):
             payload["expire_in_days"] = expire_in_days
         if authorization_webhook_url is not None:
             payload["authorization_webhook_url"] = authorization_webhook_url
-        if authorization_redirect_url is not None:
-            payload["authorization_redirect_url"] = authorization_redirect_url
 
         return self._client.post("/live/card/auth_capture/authorize", payload)
 

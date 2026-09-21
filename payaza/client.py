@@ -58,6 +58,10 @@ class Payaza:
             otherwise ``live``. Defaults to False.
         timeout: HTTP request timeout in seconds. Defaults to 30.
         session: Optional custom ``requests.Session``.
+        payout_secret_key: Optional secret used to set ``X-Payaza-Signature``
+            on Initiate A Transfer requests. Payaza must activate the account
+            for signed transfers before this header is accepted. The secret is
+            not Base64-encoded.
     """
 
     def __init__(
@@ -67,6 +71,7 @@ class Payaza:
         sandbox: bool = False,
         timeout: int = DEFAULT_TIMEOUT,
         session: Optional[Session] = None,
+        payout_secret_key: Optional[str] = None,
     ) -> None:
         if not api_key:
             raise ValueError("api_key must not be empty.")
@@ -74,6 +79,7 @@ class Payaza:
         self.api_key = api_key
         self.sandbox = sandbox
         self.timeout = timeout
+        self.payout_secret_key = payout_secret_key
         self.base_url = LIVE_BASE_URL
 
         self._session = session or requests.Session()
@@ -180,14 +186,35 @@ class Payaza:
             raise PayazaNetworkError(str(exc)) from exc
         return self._handle_response(resp)
 
-    def post(self, path: str, payload: Optional[dict] = None, headers: Optional[dict] = None) -> dict:
+    def post(
+        self,
+        path: str,
+        payload: Optional[dict] = None,
+        headers: Optional[dict] = None,
+        *,
+        content: Optional[bytes] = None,
+    ) -> dict:
+        """
+        POST ``payload`` as JSON, or ``content`` as the raw body.
+
+        Pass ``content`` when the body must be byte-for-byte identical to a
+        signature (transfer ``X-Payaza-Signature``).
+        """
         try:
-            resp = self._session.post(
-                self._url(path),
-                json=payload or {},
-                timeout=self.timeout,
-                headers=self._merge_headers(headers),
-            )
+            if content is not None:
+                resp = self._session.post(
+                    self._url(path),
+                    data=content,
+                    timeout=self.timeout,
+                    headers=self._merge_headers(headers),
+                )
+            else:
+                resp = self._session.post(
+                    self._url(path),
+                    json=payload or {},
+                    timeout=self.timeout,
+                    headers=self._merge_headers(headers),
+                )
         except requests.exceptions.RequestException as exc:
             raise PayazaNetworkError(str(exc)) from exc
         return self._handle_response(resp)

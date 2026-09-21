@@ -6,9 +6,11 @@ mobile wallets, and other destinations.
 """
 from __future__ import annotations
 
-from typing import List, Optional
+import json
+from typing import Optional
 
 from payaza.resources.base import Resource
+from payaza.webhooks import sign_payload
 
 
 class Payouts(Resource):
@@ -30,6 +32,7 @@ class Payouts(Resource):
         payout_beneficiaries: list[dict],
         sender: Optional[dict] = None,
         country: Optional[str] = None,
+        secret_key: Optional[str] = None,
     ) -> dict:
         """
         Initiate a transfer from your Payaza account to a bank account or mobile money account.
@@ -75,6 +78,10 @@ class Payouts(Resource):
                 - sender_address (str): Address of the sender.
                 - dial_code (str, optional): Country dial code (required for XAF payouts).
             country: ISO 3166-1 alpha-3 country code (required for XOF payouts).
+            secret_key: Secret used to set ``X-Payaza-Signature`` on this request.
+                Falls back to ``Payaza(payout_secret_key=...)``. Payaza must
+                activate the account before signed transfers are accepted.
+                The hashed bytes are the exact JSON body that is sent.
 
         Returns:
             dict: API response containing the payout result.
@@ -102,8 +109,14 @@ class Payouts(Resource):
         }
 
         # Transfers require X-TenantID (test | live); X-ProductID is not required.
+        # Compact JSON so a signature, when present, matches the body on the wire.
+        body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        headers = self._client.tenant_headers()
+        key = secret_key if secret_key is not None else self._client.payout_secret_key
+        if key:
+            headers["X-Payaza-Signature"] = sign_payload(body, key)
         return self._client.post(
             "/live/payout-receptor/payout",
-            payload,
-            headers=self._client.tenant_headers(),
+            headers=headers,
+            content=body,
         )

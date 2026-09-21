@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-09-21
+
+First complete release. Covers every operation in the public Payaza API reference, plus webhook verification and signed transfers.
+
 ### Added
+- Webhook helpers `sign_payload()` and `verify_signature()` — HMAC-SHA512, Base64, matching `x-payaza-signature`
+- Optional `X-Payaza-Signature` on `payouts.initiate_payout()` via `secret_key` or `Payaza(payout_secret_key=...)`. The signature is computed over the exact JSON body
+- `Collections.charge_card(pin=...)` for NGN card PIN
 - `Misc` resource: `get_bank_codes(currency_code)`
 - `Accounts.view_main_accounts()` — View Payaza Account Details (balances, `payazaAccountReference`, virtual accounts)
 - Virtual Accounts completion:
@@ -49,6 +56,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests covering the above resources and client helpers
 
 ### Fixed
+- Virtual account creation posts to `/merchant-collection/merchant/virtual_account/generate_virtual_account` (no trailing slash)
+- Dynamic virtual account `transaction_amount`, `expires_in_minutes`, and `has_amount_validation` are sent as strings, matching the docs
+- `auth_capture.authorize()` requires `authorization_redirect_url`, which the API marks required
 - Payout `sender` is nested inside each `payout_beneficiaries` item (matches API docs), not on `service_payload`
 - Top-level `sender` is optional and only applied when a beneficiary does not already define `sender`
 - HTTP methods consistently merge default auth headers with per-request extras

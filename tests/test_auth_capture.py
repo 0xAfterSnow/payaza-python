@@ -79,6 +79,7 @@ def test_authorize_with_token_and_3ds(client, base_url):
         card_token="token_reference_here",
         customer_email="a@b.com",
         customer_name="Jane",
+        authorization_redirect_url="https://merchant-site.com/checkout/complete",
     )
 
     body = json.loads(rsps.calls[0].request.body)
@@ -103,6 +104,7 @@ def test_authorize_error(client, base_url):
             currency="NGN",
             customer_email="a@b.com",
             customer_name="X",
+            authorization_redirect_url="https://merchant-site.com/checkout/complete",
             card_number="4111111111111111",
             card_expiry_month="01",
             card_expiry_year="2030",
