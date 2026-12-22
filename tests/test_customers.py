@@ -20,7 +20,7 @@ CUSTOMER = dict(
         "country_code": "NG",
     },
     individual={"first_name": "John", "last_name": "Doe", "date_of_birth": "1990-01-15"},
-    identifications=[{"type": "BVN", "number": "12345678901", "issuing_country": "NG"}],
+    identifications=[{"type": "PASSPORT", "number": "A12345678", "issuing_country": "NG"}],
     documents=[{"type": "IDENTITY_DOCUMENT", "side": "FRONT", "url": "https://example.com/id.png"}],
     account=["USD"],
 )

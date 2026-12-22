@@ -42,7 +42,15 @@ if __name__ == "__main__":
                 "date_of_birth": "1990-01-15",
             },
             identifications=[
-                {"type": "BVN", "number": "12345678901", "issuing_country": "NG"},
+                # Payaza documents PASSPORT and TIN; "BVN" is rejected as a type.
+                {
+                    "type": "PASSPORT",
+                    "number": "A12345678",
+                    "issuing_country": "NG",
+                    "issued_on": "2020-01-15",
+                    "expires_on": "2030-01-15",
+                },
+                {"type": "TIN", "number": "12345678-0001", "issuing_country": "NG"},
             ],
             documents=[
                 {

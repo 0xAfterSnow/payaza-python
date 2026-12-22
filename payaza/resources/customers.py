@@ -75,9 +75,11 @@ class Customers(Resource):
             country_code: ISO 3166-1 alpha-2 country code (e.g. ``"NG"``).
             address: ``street``, ``city``, ``subdivision``, ``postal_code``,
                 ``country_code`` (all required) and optional ``street2``.
-            identifications: ID records, each with ``type`` (e.g. ``PASSPORT``,
-                ``BVN``, ``SSN``), ``number``, ``issuing_country`` and, where
-                applicable, ``issued_on`` / ``expires_on`` (``YYYY-MM-DD``).
+            identifications: ID records, each with ``type``, ``number``,
+                ``issuing_country`` and, where applicable, ``issued_on`` /
+                ``expires_on`` (``YYYY-MM-DD``). Payaza documents ``PASSPORT``
+                and ``TIN`` as types; other values (e.g. ``BVN``) are rejected
+                with ``identifications[0].type is not supported``.
             documents: KYC documents, each with ``type`` (e.g.
                 ``IDENTITY_DOCUMENT``), ``url`` (public HTTPS) and ``side``
                 (``FRONT``/``BACK``) for two-sided IDs.
