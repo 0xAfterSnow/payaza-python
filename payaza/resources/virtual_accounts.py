@@ -40,8 +40,8 @@ class VirtualAccounts(Resource):
         customer_first_name: str,
         customer_last_name: str,
         customer_email: str,
-        customer_phone_number: str,
         transaction_amount: float,
+        customer_phone_number: Optional[str] = None,
         bvn: Optional[str] = None,
         has_amount_validation: Optional[bool] = None,
         transaction_description: Optional[str] = None,
@@ -57,13 +57,14 @@ class VirtualAccounts(Resource):
                 Supported banks:
                 - ``"1067"`` for 78 FINANCE COMPANY LIMITED
                 - ``"117"`` for FIDELITY BANK LIMITED
-                - ``"140"`` for GLOBUS BANK LIMITED.
+                - ``"140"`` for GLOBUS BANK LIMITED
+                - ``"1241"`` for FBNBank Ghana Limited (GHS).
             account_reference: Unique identifier for the transaction.
             customer_first_name: First name of the customer.
             customer_last_name: Last name of the customer.
             customer_email: Email address of the customer.
-            customer_phone_number: Phone number of the customer.
-            transaction_amount: The amount to be paid. Sent as a string, matching the API.
+            customer_phone_number: Phone number of the customer (optional).
+            transaction_amount: The amount to be paid. Sent as a string (see 1.0.0 notes).
             bvn: Bank Verification Number (BVN) of the customer (optional).
             has_amount_validation: Enable control over amount validation
                 (underpayment/overpayment). Only available for GLOBUS BANK LIMITED
@@ -84,9 +85,10 @@ class VirtualAccounts(Resource):
             "customer_first_name": customer_first_name,
             "customer_last_name": customer_last_name,
             "customer_email": customer_email,
-            "customer_phone_number": customer_phone_number,
             "transaction_amount": _api_str(transaction_amount),
         }
+        if customer_phone_number is not None:
+            payload["customer_phone_number"] = customer_phone_number
         if bvn is not None:
             payload["bvn"] = bvn
         if has_amount_validation is not None:
@@ -108,19 +110,23 @@ class VirtualAccounts(Resource):
         account_name: str,
         account_type: str = "Static",
         bank_code: str,
-        bvn: str,
-        bvn_validated: bool,
         account_reference: str,
         customer_first_name: str,
         customer_last_name: str,
         customer_email: str,
-        customer_phone_number: str,
+        bvn: Optional[str] = None,
+        bvn_validated: Optional[bool] = None,
+        customer_phone_number: Optional[str] = None,
     ) -> dict:
         """
         Create a static (reserved) virtual account.
 
         Static virtual accounts are permanently assigned to a customer and
-        can receive multiple payments. BVN validation is required.
+        can receive multiple payments.
+
+        NGN banks require ``bvn`` and ``bvn_validated``. GHS accounts
+        (FBNBank Ghana, ``bank_code="1241"``) do not need a BVN.
+        For KES use :meth:`create_kes_static_virtual_account`.
 
         Args:
             account_name: The name assigned to the account being created.
@@ -129,14 +135,16 @@ class VirtualAccounts(Resource):
                 Supported banks:
                 - ``"1067"`` for 78 FINANCE COMPANY LIMITED
                 - ``"117"`` for FIDELITY BANK LIMITED
-                - ``"140"`` for GLOBUS BANK LIMITED.
-            bvn: Bank Verification Number (BVN) of the customer (required).
-            bvn_validated: Indicates whether the BVN has been validated by the merchant.
+                - ``"140"`` for GLOBUS BANK LIMITED
+                - ``"1241"`` for FBNBank Ghana Limited (GHS).
             account_reference: Unique identifier for the account.
             customer_first_name: First name of the customer.
             customer_last_name: Last name of the customer.
             customer_email: Email address of the customer.
-            customer_phone_number: Phone number of the customer.
+            bvn: Bank Verification Number. Required for NGN banks, not for GHS.
+            bvn_validated: Whether the merchant has validated the BVN.
+                Required for NGN banks, not for GHS.
+            customer_phone_number: Phone number of the customer (optional).
 
         Returns:
             dict: API response containing the static virtual account details.
@@ -145,19 +153,78 @@ class VirtualAccounts(Resource):
             "account_name": account_name,
             "account_type": account_type,
             "bank_code": bank_code,
-            "bvn": bvn,
-            "bvn_validated": bvn_validated,
             "account_reference": account_reference,
             "customer_first_name": customer_first_name,
             "customer_last_name": customer_last_name,
             "customer_email": customer_email,
-            "customer_phone_number": customer_phone_number,
         }
+        if bvn is not None:
+            payload["bvn"] = bvn
+        if bvn_validated is not None:
+            payload["bvn_validated"] = bvn_validated
+        if customer_phone_number is not None:
+            payload["customer_phone_number"] = customer_phone_number
 
         return self._client.post(
             "/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
             payload,
         )
+
+    # Create KES static virtual account
+    def create_kes_static_virtual_account(
+        self,
+        *,
+        account_name: str,
+        account_reference: str,
+        bank_code: str = "1678",
+    ) -> dict:
+        """
+        Request a KES static virtual account (Choice Microfinance Bank Kenya).
+
+        KES accounts are not created immediately and Payaza sends no webhook
+        when they are ready. Poll :meth:`get_kes_virtual_account_status` with
+        the same ``account_reference`` to get the account details. Customers
+        can pay in by bank transfer or M-Pesa. No BVN or customer details are
+        needed.
+
+        Args:
+            account_name: The name assigned to the account. Payaza prefixes it
+                with ``PAYAZA AFRICA LIMITED_``.
+            account_reference: Your unique reference for the account. Keep it:
+                you need it to fetch the account details.
+            bank_code: Defaults to ``"1678"`` (the only KES provider).
+
+        Returns:
+            dict: API response acknowledging the creation request.
+        """
+        payload = {
+            "account_name": account_name,
+            "account_type": "Static",
+            "bank_code": bank_code,
+            "currency": "KES",
+            "account_reference": account_reference,
+        }
+        return self._client.post(
+            "/live/merchant-collection/merchant/virtual_account/generate_virtual_account",
+            payload,
+        )
+
+    def get_kes_virtual_account_status(self, account_reference: str) -> dict:
+        """
+        Get a KES virtual account's creation status and details.
+
+        Call this after :meth:`create_kes_static_virtual_account`, using the
+        ``account_reference`` you sent there. Once ``account_status`` is
+        ``Active`` the response includes the account number.
+
+        Args:
+            account_reference: The reference sent when the account was created.
+
+        Returns:
+            dict: API response with the account status and details.
+        """
+        path = f"/live/merchant-collection/merchant/virtual_account/status/{account_reference}"
+        return self._client.get(path)
 
     # Get virtual account status
     def get_virtual_account_status(self, virtual_account_number: str) -> dict:

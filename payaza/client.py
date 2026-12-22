@@ -25,6 +25,9 @@ from payaza.resources.split_settlements import SplitSettlements
 from payaza.resources.eur_accounts import EurAccounts
 from payaza.resources.branches import Branches
 from payaza.resources.subscriptions import Subscriptions
+from payaza.resources.payment_links import PaymentLinks
+from payaza.resources.customers import Customers
+from payaza.resources.report_preferences import ReportPreferences
 
 logger = logging.getLogger("payaza")
 
@@ -100,6 +103,9 @@ class Payaza:
         self.eur_accounts = EurAccounts(self)
         self.branches = Branches(self)
         self.subscriptions = Subscriptions(self)
+        self.payment_links = PaymentLinks(self)
+        self.customers = Customers(self)
+        self.report_preferences = ReportPreferences(self)
 
     # ------------------------------------------------------------------
     # Auth / environment headers

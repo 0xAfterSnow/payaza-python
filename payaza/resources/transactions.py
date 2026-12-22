@@ -26,6 +26,9 @@ class Transactions(Resource):
 
         Requires ``X-TenantID`` (test | live).
 
+        **Live mode:** your server IP must be whitelisted on the Payaza dashboard
+        (Settings → Developers → IP Whitelisting) for all Transfer APIs.
+
         Args:
             transaction_reference: The unique identifier of the transaction.
 

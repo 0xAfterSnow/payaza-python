@@ -3,12 +3,21 @@ Payaza EUR Accounts API resource.
 
 Request and manage EUR corporate/user subaccounts for EUR transfers.
 Requires ``X-TenantID`` (test | live).
+
+.. deprecated:: 1.1.0
+    These endpoints are no longer in the public Payaza API reference.
+    For EUR (and USD/GBP) accounts use ``client.customers`` (vIBAN API).
 """
 from __future__ import annotations
 
 from typing import List, Optional
 
-from payaza.resources.base import Resource
+from payaza.resources.base import Resource, deprecated
+
+_REASON = (
+    "the EUR Accounts endpoints are no longer in the public Payaza API reference. "
+    "Use client.customers (vIBAN API) for EUR, USD and GBP accounts."
+)
 
 
 class EurAccounts(Resource):
@@ -18,6 +27,7 @@ class EurAccounts(Resource):
     # Acceptable IDs
     # ------------------------------------------------------------------
 
+    @deprecated(_REASON)
     def list_acceptable_ids(self) -> dict:
         """
         List acceptable ID and proof-of-address document types by country.
@@ -36,6 +46,7 @@ class EurAccounts(Resource):
     # Request EUR subaccounts
     # ------------------------------------------------------------------
 
+    @deprecated(_REASON)
     def request_user_subaccount(
         self,
         *,
@@ -104,6 +115,7 @@ class EurAccounts(Resource):
             headers=self._client.tenant_headers(),
         )
 
+    @deprecated(_REASON)
     def request_corporate_subaccount(
         self,
         *,
@@ -171,6 +183,7 @@ class EurAccounts(Resource):
     # Request status
     # ------------------------------------------------------------------
 
+    @deprecated(_REASON)
     def list_requests(self, *, category: str = "SUB_ACCOUNT") -> dict:
         """
         List EUR account requests for the merchant.
@@ -187,6 +200,7 @@ class EurAccounts(Resource):
             headers=self._client.tenant_headers(),
         )
 
+    @deprecated(_REASON)
     def get_request(self, creation_reference: str) -> dict:
         """
         Get a single EUR account request by creation reference.
@@ -204,6 +218,7 @@ class EurAccounts(Resource):
     # Active EUR subaccounts
     # ------------------------------------------------------------------
 
+    @deprecated(_REASON)
     def list_subaccounts(
         self,
         *,

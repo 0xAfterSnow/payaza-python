@@ -1,0 +1,132 @@
+"""
+Payaza vIBAN (Customer) API resource.
+
+Register your end customers for KYC and provision USD, GBP and EUR
+virtual bank accounts (vIBANs) for them.
+
+Requirements (per Payaza docs):
+
+- Your server IP must be whitelisted on the Payaza dashboard.
+- Every request sends ``X-TenantID``. The vIBAN docs show it capitalised
+  (``Live`` / ``Test``), so this resource sends it that way.
+- ``POST`` requests send an ``Idempotency-Key``.
+- GBP/EUR accounts are not created outside production.
+"""
+from __future__ import annotations
+
+import uuid
+from typing import Any, List, Optional
+
+from payaza.resources.base import Resource
+
+_PATH = "/live/payaza-account/api/v1/mainaccounts/merchant/customer"
+
+
+class Customers(Resource):
+    """Interact with the Payaza vIBAN (Customer) API."""
+
+    def _headers(self) -> dict:
+        return {"X-TenantID": self._client.tenant_id.capitalize()}
+
+    def create_or_update(
+        self,
+        *,
+        customer_reference: str,
+        type: str,
+        email: str,
+        phone: str,
+        country_code: str,
+        address: dict,
+        identifications: List[dict],
+        documents: List[dict],
+        individual: Optional[dict] = None,
+        business: Optional[dict] = None,
+        account: Optional[List[str]] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> dict:
+        """
+        Register a customer and request virtual accounts, or update one.
+
+        Sending an existing ``customer_reference`` updates that customer
+        instead of creating a new one. Use this to send missing details when
+        the customer's status is ``ACTION_REQUIRED`` (see ``requirements[]``
+        in the response).
+
+        Args:
+            customer_reference: Your unique reference for the customer.
+            type: ``"individual"`` or ``"business"``.
+            email: Customer email.
+            phone: Phone number in E.164 format (e.g. ``"+2348012345679"``).
+            country_code: ISO 3166-1 alpha-2 country code (e.g. ``"NG"``).
+            address: ``street``, ``city``, ``subdivision``, ``postal_code``,
+                ``country_code`` (all required) and optional ``street2``.
+            identifications: ID records, each with ``type`` (e.g. ``PASSPORT``,
+                ``BVN``, ``SSN``), ``number``, ``issuing_country`` and, where
+                applicable, ``issued_on`` / ``expires_on`` (``YYYY-MM-DD``).
+            documents: KYC documents, each with ``type`` (e.g.
+                ``IDENTITY_DOCUMENT``), ``url`` (public HTTPS) and ``side``
+                (``FRONT``/``BACK``) for two-sided IDs.
+            individual: For individuals: ``first_name``, ``last_name``,
+                ``date_of_birth`` (``YYYY-MM-DD``) and optional ``middle_name``.
+            business: For businesses: the business details object.
+            account: Currencies to provision, e.g. ``["USD", "EUR"]``.
+            idempotency_key: Unique key for this request. Pass your own and
+                reuse it when retrying so Payaza does not process the request
+                twice. A random key is generated if omitted.
+
+        Returns:
+            dict: API response. Store ``data.id`` and ``customer_reference``.
+        """
+        payload: dict[str, Any] = {
+            "customer_reference": customer_reference,
+            "type": type,
+            "email": email,
+            "phone": phone,
+            "country_code": country_code,
+            "address": address,
+            "identifications": identifications,
+            "documents": documents,
+        }
+        if individual is not None:
+            payload["individual"] = individual
+        if business is not None:
+            payload["business"] = business
+        if account is not None:
+            payload["account"] = account
+
+        headers = self._headers()
+        headers["Idempotency-Key"] = idempotency_key or str(uuid.uuid4())
+        return self._client.post(_PATH, payload, headers=headers)
+
+    def get(self, customer_reference: str) -> dict:
+        """
+        Get a customer, their verification status and their virtual accounts.
+
+        Args:
+            customer_reference: The reference used when creating the customer.
+
+        Returns:
+            dict: Customer details, including account payment instructions.
+        """
+        return self._client.get(
+            _PATH,
+            params={"operation": "GET", "customer_reference": customer_reference},
+            headers=self._headers(),
+        )
+
+    def list(self, *, page_number: int = 0, page_size: int = 20) -> dict:
+        """
+        List customers, paginated.
+
+        Args:
+            page_number: Page to fetch (zero-based in Payaza's examples).
+            page_size: Records per page.
+
+        Returns:
+            dict: Paginated list of customers.
+        """
+        return self._client.get(
+            _PATH,
+            params={"operation": "LIST", "page_number": page_number, "page_size": page_size},
+            headers=self._headers(),
+        )

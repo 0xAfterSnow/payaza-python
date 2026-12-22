@@ -1,5 +1,7 @@
 """Tests for the Virtual Accounts resource."""
 
+import json
+
 import responses as rsps
 import pytest
 from payaza import PayazaAPIError
@@ -459,3 +461,64 @@ def test_fund_test_virtual_account_error_raises(client, base_url):
             source_account_name="X",
             source_bank_name="Y",
         )
+
+# --------------------------------------------------
+# GHS / KES (added in 1.1.0)
+# --------------------------------------------------
+
+VA_CREATE = "/live/merchant-collection/merchant/virtual_account/generate_virtual_account"
+
+
+@rsps.activate
+def test_create_ghs_static_virtual_account_without_bvn(client, base_url):
+    rsps.add(rsps.POST, f"{base_url}{VA_CREATE}", json={"status": True}, status=200)
+
+    client.virtual_accounts.create_static_virtual_account(
+        account_name="Kofi Mensah",
+        bank_code="1241",
+        account_reference="ghs-ref-1",
+        customer_first_name="Kofi",
+        customer_last_name="Mensah",
+        customer_email="kofi@example.com",
+    )
+
+    body = json.loads(rsps.calls[0].request.body)
+    assert body["bank_code"] == "1241"
+    assert body["account_type"] == "Static"
+    assert "bvn" not in body
+    assert "bvn_validated" not in body
+    assert "customer_phone_number" not in body
+
+
+@rsps.activate
+def test_create_kes_static_virtual_account(client, base_url):
+    rsps.add(rsps.POST, f"{base_url}{VA_CREATE}", json={"status": True}, status=200)
+
+    client.virtual_accounts.create_kes_static_virtual_account(
+        account_name="Test KES VA",
+        account_reference="kes-ref-1",
+    )
+
+    sent = rsps.calls[0].request
+    assert json.loads(sent.body) == {
+        "account_name": "Test KES VA",
+        "account_type": "Static",
+        "bank_code": "1678",
+        "currency": "KES",
+        "account_reference": "kes-ref-1",
+    }
+    assert "X-TenantID" not in sent.headers
+
+
+@rsps.activate
+def test_get_kes_virtual_account_status(client, base_url):
+    rsps.add(
+        rsps.GET,
+        f"{base_url}/live/merchant-collection/merchant/virtual_account/status/kes-ref-1",
+        json={"status": True, "data": {"account_status": "Active", "virtual_account_number": "1234567890"}},
+        status=200,
+    )
+
+    resp = client.virtual_accounts.get_kes_virtual_account_status("kes-ref-1")
+
+    assert resp["data"]["account_status"] == "Active"

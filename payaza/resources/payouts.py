@@ -38,6 +38,9 @@ class Payouts(Resource):
         Initiate a transfer from your Payaza account to a bank account or mobile money account.
 
         The request structure varies by currency – see the official documentation for details.
+
+        **Live mode:** your server IP must be whitelisted on the Payaza dashboard
+        (Settings → Developers → IP Whitelisting) before any Transfer API works.
         For XOF payouts, the ``country`` parameter is required.
 
         Per Payaza docs, each beneficiary must include a ``sender`` object. You can either:

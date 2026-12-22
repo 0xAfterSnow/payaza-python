@@ -7,6 +7,9 @@ import responses as rsps
 
 from payaza import PayazaAPIError
 
+# These endpoints are deprecated in 1.1.0; their warnings are tested in test_deprecations.py.
+pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
+
 
 # --------------------------------------------------
 # Acceptable IDs

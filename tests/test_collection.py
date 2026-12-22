@@ -5,6 +5,9 @@ import pytest
 from payaza import PayazaAPIError, PayazaAuthError
 from responses import matchers
 
+# These endpoints are deprecated in 1.1.0; their warnings are tested in test_deprecations.py.
+pytestmark = pytest.mark.filterwarnings("ignore::DeprecationWarning")
+
 
 # --------------------------------------------------
 # Check 3DS Availability

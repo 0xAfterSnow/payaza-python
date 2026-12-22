@@ -20,6 +20,9 @@ class Misc(Resource):
         Bank codes are used when initiating a transfer. Requires ``X-TenantID``
         (test | live).
 
+        **Live mode:** your server IP must be whitelisted on the Payaza dashboard
+        (Settings → Developers → IP Whitelisting) for all Transfer APIs.
+
         Args:
             currency_code: The currency code (e.g., "NGN", "GHS", "KES", "UGX",
                 "TZS", "XOF", "XAF", "ZAR").

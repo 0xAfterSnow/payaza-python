@@ -61,6 +61,9 @@ class Accounts(Resource):
 
         Requires ``X-TenantID`` (test | live).
 
+        **Live mode:** your server IP must be whitelisted on the Payaza dashboard
+        (Settings → Developers → IP Whitelisting) for all Transfer APIs.
+
         Args:
             currency: The currency code (e.g., "NGN").
             bank_code: The bank code of the account provider.

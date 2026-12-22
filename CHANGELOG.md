@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
+Brings the SDK back in line with the Payaza API reference as of December 2026.
+
+### Added
+- `PaymentLinks` resource (`client.payment_links`): `create()`, `update()`, `activate()`, `deactivate()`, `list()`, `list_transactions()`
+- `Customers` resource (`client.customers`), the vIBAN API: `create_or_update()`, `get()`, `list()`. Sends `X-TenantID` as `Live`/`Test` and an `Idempotency-Key` on create (pass `idempotency_key=` for safe retries)
+- `ReportPreferences` resource (`client.report_preferences`): `get()`, `set()`
+- `VirtualAccounts.create_kes_static_virtual_account()` and `get_kes_virtual_account_status()` for KES static accounts (Choice Microfinance Bank Kenya, `bank_code="1678"`)
+- GHS virtual accounts (FBNBank Ghana, `bank_code="1241"`), dynamic and static
+- `payaza.resources.base.deprecated` decorator
+- Examples for payment links, KES virtual accounts, vIBAN customers and report preferences
+
+### Changed
+- `create_static_virtual_account()`: `bvn`, `bvn_validated` and `customer_phone_number` are now optional, so GHS accounts can be created without a BVN. NGN banks still need a BVN
+- `create_dynamic_virtual_account()`: `customer_phone_number` is now optional, matching the API reference
+- Docstrings and README note that Transfer and vIBAN APIs need your server IP whitelisted in live mode
+
+### Deprecated
+- `client.eur_accounts` (all methods). Removed from the Payaza API reference. Use `client.customers` for EUR, USD and GBP accounts
+- `Collections.tokenize_card()`, `charge_card_with_token()`, `list_tokens()`, `delete_token()`, `check_3ds_availability()`. Removed from the Payaza API reference
+
 ## [1.0.0] - 2026-09-21
 
 First complete release. Covers every operation in the public Payaza API reference, plus webhook verification and signed transfers.

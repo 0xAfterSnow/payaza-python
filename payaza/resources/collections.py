@@ -8,7 +8,12 @@ from __future__ import annotations
 
 from typing import Optional
 
-from payaza.resources.base import Resource
+from payaza.resources.base import Resource, deprecated
+
+_TOKEN_REASON = (
+    "card tokenization is no longer in the public Payaza API reference "
+    "and may be removed in a future release."
+)
 
 
 class Collections(Resource):
@@ -78,6 +83,7 @@ class Collections(Resource):
     # ------------------------------------------------------------------
     
     # Check 3DS Availability
+    @deprecated("the 3DS availability check is no longer in the public Payaza API reference; Card Charge now returns do3dsAuth directly.")
     def check_3ds_availability(self, card_number: str, currency: str) -> dict:
         """
         Check if a card possesses 3D Secure (3DS) capabilities or not.
@@ -197,6 +203,7 @@ class Collections(Resource):
     # ------------------------------------------------------------------
 
     # Create Card Token
+    @deprecated(_TOKEN_REASON)
     def tokenize_card(
         self,
         *,
@@ -259,6 +266,7 @@ class Collections(Resource):
         return self._client.post("/live/card/merchant/tokenization/token", payload)
 
     # Charge with Token
+    @deprecated(_TOKEN_REASON)
     def charge_card_with_token(
         self,
         *,
@@ -310,6 +318,7 @@ class Collections(Resource):
         )
 
     # List Tokens
+    @deprecated(_TOKEN_REASON)
     def list_tokens(
         self,
         *,
@@ -342,6 +351,7 @@ class Collections(Resource):
         return self._client.get("/live/card/merchant/tokenization/tokens", params=params)
 
     # Delete Token
+    @deprecated(_TOKEN_REASON)
     def delete_token(self, token_id: str) -> dict:
         """
         Delete a token using its token ID (the value returned from tokenization, not the merchant_reference).
