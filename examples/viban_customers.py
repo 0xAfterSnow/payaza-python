@@ -4,11 +4,21 @@ Example: Register a vIBAN customer (KYC) and request a USD account
 Your server IP must be whitelisted on the Payaza dashboard.
 Re-sending the same customer_reference updates the customer.
 
+Payaza downloads every KYC document from its URL, so the URL must be a
+real, publicly reachable HTTPS link (e.g. a public S3 object or a signed
+URL that has not expired). Set it in your .env:
+
+    VIBAN_DOCUMENT_URL=https://.../id-front.png
+
+Without it, the example skips registration and only lists customers.
+
 Run with:
     python examples/viban_customers.py
 """
 
 import os
+import uuid
+
 from dotenv import load_dotenv
 from payaza import Payaza, PayazaAPIError
 
@@ -20,11 +30,19 @@ if not api_key:
 
 client = Payaza(api_key=api_key, sandbox=True)
 
+CUSTOMER_REFERENCE = "customer_account_001"
 
-if __name__ == "__main__":
+
+def print_error(title: str, e: PayazaAPIError) -> None:
+    print(f"\n=== {title} FAILED ===")
+    print("Status Code:", e.status_code)
+    print("Response:", e.response)
+
+
+def register_customer(document_url: str) -> bool:
     try:
         resp = client.customers.create_or_update(
-            customer_reference="customer_account_001",
+            customer_reference=CUSTOMER_REFERENCE,
             type="individual",
             email="johndoe@company.com",
             phone="+2348012345679",
@@ -53,24 +71,47 @@ if __name__ == "__main__":
                 {"type": "TIN", "number": "12345678-0001", "issuing_country": "NG"},
             ],
             documents=[
-                {
-                    "type": "IDENTITY_DOCUMENT",
-                    "side": "FRONT",
-                    "url": "https://your-bucket.s3.amazonaws.com/kyc/john-doe-id.png",
-                },
+                {"type": "IDENTITY_DOCUMENT", "side": "FRONT", "url": document_url},
             ],
             account=["USD"],
-            idempotency_key="customer_account_001-create-1",  # reuse when retrying
+            # In a real app, store one key per logical request and reuse it
+            # on retries. A fresh key per run keeps this demo repeatable.
+            idempotency_key=f"{CUSTOMER_REFERENCE}-{uuid.uuid4().hex[:12]}",
         )
         print("\n=== CREATE / UPDATE CUSTOMER ===")
         print(resp)
+        status = (resp.get("data") or {}).get("status")
+        if status == "ACTION_REQUIRED":
+            print("Payaza needs more info:", (resp.get("data") or {}).get("requirements"))
+        return True
+    except PayazaAPIError as e:
+        print_error("CREATE / UPDATE CUSTOMER", e)
+        if (e.response or {}).get("code") == "DOCUMENT_UNAVAILABLE":
+            print("Payaza could not download the document. Check that the URL is public HTTPS.")
+        return False
 
+
+def get_customer() -> None:
+    try:
         print("\n=== GET CUSTOMER ===")
-        print(client.customers.get("customer_account_001"))
+        print(client.customers.get(CUSTOMER_REFERENCE))
+    except PayazaAPIError as e:
+        print_error("GET CUSTOMER", e)
 
+
+def list_customers() -> None:
+    try:
         print("\n=== LIST CUSTOMERS ===")
         print(client.customers.list(page_number=0, page_size=20))
     except PayazaAPIError as e:
-        print("\n=== FAILED ===")
-        print("Status Code:", e.status_code)
-        print("Response:", e.response)
+        print_error("LIST CUSTOMERS", e)
+
+
+if __name__ == "__main__":
+    document_url = os.getenv("VIBAN_DOCUMENT_URL")
+    if document_url:
+        if register_customer(document_url):
+            get_customer()
+    else:
+        print("VIBAN_DOCUMENT_URL not set: skipping customer registration.")
+    list_customers()

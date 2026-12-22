@@ -82,7 +82,9 @@ class Customers(Resource):
                 with ``identifications[0].type is not supported``.
             documents: KYC documents, each with ``type`` (e.g.
                 ``IDENTITY_DOCUMENT``), ``url`` (public HTTPS) and ``side``
-                (``FRONT``/``BACK``) for two-sided IDs.
+                (``FRONT``/``BACK``) for two-sided IDs. Payaza downloads each
+                file during the request; an unreachable URL fails with
+                ``DOCUMENT_UNAVAILABLE``.
             individual: For individuals: ``first_name``, ``last_name``,
                 ``date_of_birth`` (``YYYY-MM-DD``) and optional ``middle_name``.
             business: For businesses: the business details object.
