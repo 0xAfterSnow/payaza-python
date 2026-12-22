@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
+Documentation-only release. No code changes.
+
+### Changed
+- README rewritten for 1.1.0: usage sections for transfers, virtual accounts, payment links, vIBANs and webhooks; new error handling section; deprecations and known issues listed separately. Republished so the PyPI project page shows it
+
 ## [1.1.0] - 2026-12-24
 
 Brings the SDK back in line with the Payaza API reference as of December 2026.
