@@ -24,7 +24,7 @@ client = Payaza(api_key=api_key, sandbox=True)
 if __name__ == "__main__":
     try:
         resp = client.customers.create_or_update(
-            customer_reference="account_001",
+            customer_reference="customer_account_001",
             type="individual",
             email="johndoe@company.com",
             phone="+2348012345679",
@@ -52,13 +52,13 @@ if __name__ == "__main__":
                 },
             ],
             account=["USD"],
-            idempotency_key="account_001-create-1",  # reuse when retrying
+            idempotency_key="customer_account_001-create-1",  # reuse when retrying
         )
         print("\n=== CREATE / UPDATE CUSTOMER ===")
         print(resp)
 
         print("\n=== GET CUSTOMER ===")
-        print(client.customers.get("account_001"))
+        print(client.customers.get("customer_account_001"))
 
         print("\n=== LIST CUSTOMERS ===")
         print(client.customers.list(page_number=0, page_size=20))

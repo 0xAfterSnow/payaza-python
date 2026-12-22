@@ -13,7 +13,7 @@ Brings the SDK back in line with the Payaza API reference as of December 2026.
 
 ### Added
 - `PaymentLinks` resource (`client.payment_links`): `create()`, `update()`, `activate()`, `deactivate()`, `list()`, `list_transactions()`
-- `Customers` resource (`client.customers`), the vIBAN API: `create_or_update()`, `get()`, `list()`. Sends `X-TenantID` as `Live`/`Test` and an `Idempotency-Key` on create (pass `idempotency_key=` for safe retries)
+- `Customers` resource (`client.customers`), the vIBAN API: `create_or_update()`, `get()`, `list()`. Sends `X-TenantID` and an `Idempotency-Key` on create (pass `idempotency_key=` for safe retries). Rejects a `customer_reference` that is not 16–64 characters of letters, digits, `.`, `_`, `:` or `-`, before calling the API
 - `ReportPreferences` resource (`client.report_preferences`): `get()`, `set()`
 - `VirtualAccounts.create_kes_static_virtual_account()` and `get_kes_virtual_account_status()` for KES static accounts (Choice Microfinance Bank Kenya, `bank_code="1678"`)
 - GHS virtual accounts (FBNBank Ghana, `bank_code="1241"`), dynamic and static
@@ -24,6 +24,11 @@ Brings the SDK back in line with the Payaza API reference as of December 2026.
 - `create_static_virtual_account()`: `bvn`, `bvn_validated` and `customer_phone_number` are now optional, so GHS accounts can be created without a BVN. NGN banks still need a BVN
 - `create_dynamic_virtual_account()`: `customer_phone_number` is now optional, matching the API reference
 - Docstrings and README note that Transfer and vIBAN APIs need your server IP whitelisted in live mode
+- Virtual account examples use Globus (`140`) instead of 78 Finance (`1067`), which is not enabled in every sandbox
+
+### Known issues
+- `client.report_preferences` gets `401 Session expired` from Payaza's sandbox for API-key requests, although the API reference says API keys are accepted
+- 78 Finance (`1067`), FBNBank Ghana (`1241`) and the KES provider (`1678`) must be enabled for your merchant account. Otherwise Payaza returns "The virtual account provider you specified does not exist"
 
 ### Deprecated
 - `client.eur_accounts` (all methods). Removed from the Payaza API reference. Use `client.customers` for EUR, USD and GBP accounts

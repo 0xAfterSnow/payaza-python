@@ -55,6 +55,11 @@ See the official [authentication guide](https://docs.payaza.africa/guides/authen
 
 In live mode, Payaza only accepts **Transfer** APIs (initiate transfer, transaction status, account name enquiry, bank codes) and **vIBAN** APIs from IP addresses whitelisted on the dashboard under **Settings → Developers → IP Whitelisting**.
 
+### Known issues
+
+- **Report preferences**: Payaza's sandbox currently returns `401 Session expired` for API-key requests to `client.report_preferences`, although the API reference says API keys are accepted.
+- **Virtual account providers**: 78 Finance (`1067`), FBNBank Ghana (`1241`, GHS) and Choice MFB Kenya (`1678`, KES) must be enabled for your merchant account. If they are not, Payaza returns *"The virtual account provider you specified does not exist"*. Globus (`140`) and Fidelity (`117`) work in sandbox by default.
+
 ### Deprecations
 
 Payaza no longer documents the EUR Accounts endpoints, card tokenization, or the 3DS availability check. These methods still work in 1.x but emit a `DeprecationWarning`, and may be removed in 2.0. Use `client.customers` (vIBAN) for EUR, USD and GBP accounts.

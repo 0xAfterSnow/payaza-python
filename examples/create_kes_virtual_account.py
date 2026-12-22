@@ -4,6 +4,10 @@ Example: Create a KES static virtual account and poll until it is ready
 KES accounts are created asynchronously and Payaza sends no webhook,
 so poll the status endpoint with the same account_reference.
 
+The KES provider (bank_code 1678) must be enabled for your merchant
+account. If it is not, Payaza returns "The virtual account provider you
+specified does not exist". Ask Payaza support to enable it.
+
 Run with:
     python examples/create_kes_virtual_account.py
 """

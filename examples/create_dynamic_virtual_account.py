@@ -25,7 +25,8 @@ def create_va():
         response = client.virtual_accounts.create_dynamic_virtual_account(
             account_name="John Doe",
             account_type="Dynamic",
-            bank_code="1067",  # 78 FINANCE
+            # 140 = Globus, 117 = Fidelity. 1067 (78 Finance) may not be enabled in sandbox.
+            bank_code="140",
             account_reference=account_reference,
             customer_first_name="John",
             customer_last_name="Doe",
@@ -35,7 +36,7 @@ def create_va():
             bvn="12345678901",  # optional
             has_amount_validation=True,  # optional, only for 1067 or 140
             transaction_description="Payment for invoice #12345",  # optional
-            expires_in_minutes=45,  # optional, only for 1067
+            # expires_in_minutes=45,  # optional, only for 1067 (78 Finance)
         )
         print("\n=== DYNAMIC VIRTUAL ACCOUNT CREATED ===")
         print(response)

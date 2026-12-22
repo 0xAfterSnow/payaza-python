@@ -7,13 +7,15 @@ virtual bank accounts (vIBANs) for them.
 Requirements (per Payaza docs):
 
 - Your server IP must be whitelisted on the Payaza dashboard.
-- Every request sends ``X-TenantID``. The vIBAN docs show it capitalised
-  (``Live`` / ``Test``), so this resource sends it that way.
+- Every request sends ``X-TenantID`` (``test`` / ``live``).
+- ``customer_reference`` must be 16–64 characters of letters, digits,
+  ``.``, ``_``, ``:`` or ``-``.
 - ``POST`` requests send an ``Idempotency-Key``.
 - GBP/EUR accounts are not created outside production.
 """
 from __future__ import annotations
 
+import re
 import uuid
 from typing import Any, List, Optional
 
@@ -21,12 +23,24 @@ from payaza.resources.base import Resource
 
 _PATH = "/live/payaza-account/api/v1/mainaccounts/merchant/customer"
 
+# Enforced by Payaza: "customer_reference must contain 16 to 64 letters,
+# digits, '.', '_', ':' or '-'".
+_REFERENCE_RE = re.compile(r"^[A-Za-z0-9._:\-]{16,64}$")
+
+
+def _check_reference(customer_reference: str) -> None:
+    if not _REFERENCE_RE.match(customer_reference):
+        raise ValueError(
+            "customer_reference must be 16 to 64 characters of letters, "
+            "digits, '.', '_', ':' or '-'"
+        )
+
 
 class Customers(Resource):
     """Interact with the Payaza vIBAN (Customer) API."""
 
     def _headers(self) -> dict:
-        return {"X-TenantID": self._client.tenant_id.capitalize()}
+        return self._client.tenant_headers()
 
     def create_or_update(
         self,
@@ -53,7 +67,8 @@ class Customers(Resource):
         in the response).
 
         Args:
-            customer_reference: Your unique reference for the customer.
+            customer_reference: Your unique reference for the customer,
+                16–64 characters of letters, digits, ``.``, ``_``, ``:`` or ``-``.
             type: ``"individual"`` or ``"business"``.
             email: Customer email.
             phone: Phone number in E.164 format (e.g. ``"+2348012345679"``).
@@ -76,7 +91,11 @@ class Customers(Resource):
 
         Returns:
             dict: API response. Store ``data.id`` and ``customer_reference``.
+
+        Raises:
+            ValueError: If ``customer_reference`` has an invalid format.
         """
+        _check_reference(customer_reference)
         payload: dict[str, Any] = {
             "customer_reference": customer_reference,
             "type": type,
@@ -108,6 +127,7 @@ class Customers(Resource):
         Returns:
             dict: Customer details, including account payment instructions.
         """
+        _check_reference(customer_reference)
         return self._client.get(
             _PATH,
             params={"operation": "GET", "customer_reference": customer_reference},

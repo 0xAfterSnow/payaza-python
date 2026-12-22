@@ -24,7 +24,8 @@ def create_static_va():
     try:
         response = client.virtual_accounts.create_static_virtual_account(
             account_name="John Doe Static",
-            bank_code="1067",  # 78 FINANCE
+            # 140 = Globus, 117 = Fidelity. 1067 (78 Finance) may not be enabled in sandbox.
+            bank_code="140",
             bvn="12345678901",
             bvn_validated=True,
             account_reference=account_reference,

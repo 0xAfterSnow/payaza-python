@@ -5,6 +5,12 @@ Configure automated transaction reports emailed to your team.
 
 Both endpoints require an ``is_encrypted`` header that controls whether
 the response body is encrypted. This SDK sends ``false`` by default.
+
+Known issue (December 2026): Payaza's sandbox answers these endpoints with
+``401 Session expired`` for API-key requests, even though the API reference
+says API-key auth is supported. The SDK sends exactly what the reference
+describes; confirm with Payaza support whether your account needs the
+feature enabled.
 """
 from __future__ import annotations
 
